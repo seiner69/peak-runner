@@ -1,66 +1,66 @@
-# Peak Runner
+# Peak Runner（山地驾驶小游戏）
 
-Peak Runner is a lightweight hill-climb driving game rendered entirely with the Canvas 2D API. The terrain, vehicle, pickups, scenery, and interface are generated in code, so the project has no external art or media dependencies.
+Peak Runner 是一款使用 Canvas 2D API 完整渲染的轻量爬坡驾驶游戏。地形、车辆、收集物、景物和界面全部由代码生成，不依赖外部图片或媒体资源。
 
-## Highlights
+## 主要能力
 
-- Procedural multi-wave terrain with parallax scenery
-- Simple momentum, suspension, landing, rotation, and crash physics
-- Fuel and coin pickups across a 15,000-pixel course
-- Keyboard and touch controls
-- Pause, restart, responsive layout, and a local best score
-- No backend, account, analytics, or network API
+- 多波段程序化地形与视差景物
+- 简化但完整的惯性、悬挂、落地、旋转和碰撞机制
+- 长度 15,000 像素的赛道，以及燃料和金币收集物
+- 键盘与触摸控制
+- 暂停、重开、响应式布局和本地最高分
+- 不包含后端、账号、分析统计或网络 API
 
-## Prerequisites
+## 前置条件
 
-- Node.js 22 or newer
-- npm 10 or newer
+- Node.js 22+
+- npm 10+
 
-## Install and run
+## 安装与运行
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite.
+打开 Vite 在终端输出的本地地址。
 
-Controls:
+操作方式：
 
-- `W`, `D`, `ArrowUp`, or `ArrowRight`: accelerate / lean forward
-- `S`, `A`, `ArrowDown`, or `ArrowLeft`: brake / lean backward
-- `Space`: pause or resume
-- `R`: restart immediately
-- Touch devices: use the two on-screen pedals
+- `W`、`D`、`ArrowUp` 或 `ArrowRight`：加速／向前倾
+- `S`、`A`、`ArrowDown` 或 `ArrowLeft`：刹车／向后倾
+- `Space`：暂停或继续
+- `R`：立即重新开始
+- 触摸设备：使用屏幕上的两个踏板
 
-## Validate
+## 验证
 
 ```bash
 npm test
 npm run build
 ```
 
-The test suite checks terrain and pickup invariants plus the initial game state. The production build also runs the strict TypeScript check.
+测试覆盖地形、收集物不变量和初始游戏状态；生产构建还会执行严格 TypeScript 检查。
 
-## Project structure
+## 目录结构
 
 ```text
-src/App.tsx          Canvas rendering, physics loop, input, and UI
-src/game-model.ts    Deterministic terrain and initial-state helpers
-src/styles.css       Responsive HUD, overlays, and touch controls
-src/main.tsx         React entry point
-tests/               Node test suite for the game model
+src/App.tsx          Canvas 渲染、物理循环、输入与界面
+src/game-model.ts    确定性地形与初始状态辅助函数
+src/styles.css       响应式 HUD、遮罩和触摸控制
+src/main.tsx         React 入口
+tests/               游戏模型的 Node 测试
 ```
 
-## Known limitations
+## 已知限制
 
-- Physics are intentionally arcade-like, not a rigid-body simulation.
-- Progress is endless-score style; there are no levels or finish screen.
-- The best score uses browser `localStorage` and does not sync across devices.
-- Audio and gamepad controls are not included.
+- 物理机制刻意采用街机风格，不是刚体仿真。
+- 游戏采用无限得分结构，没有关卡或终点画面。
+- 最高分只保存在浏览器 `localStorage`，不会跨设备同步。
+- 暂未加入音频和手柄控制。
 
-## Provenance
+## 来源
 
-The original Codex-assisted prototype was created on 2026-07-21. This repository is a clean standalone reconstruction of the game core: starter-template infrastructure, hosting configuration, build caches, generated outputs, logs, and the original Git history were excluded.
+原始 Codex 辅助原型创建于 2026-07-21。本仓库是游戏核心的干净独立重建版，已排除脚手架基础设施、托管配置、构建缓存、生成输出、日志和原始 Git 历史。
 
-No open-source license is included; default copyright applies.
+本仓库未附加开源许可证，适用默认版权限制。
