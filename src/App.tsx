@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { freshState, terrain } from "./game-model";
+import { createBestScoreStore } from "./best-score";
 import type { GameMode, GameState } from "./game-model";
 
 const controls = { gas: false, brake: false };
@@ -23,6 +24,7 @@ export default function Home() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stateRef = useRef<GameState>(freshState());
   const frameRef = useRef<number | null>(null);
+  const bestScoreRef = useRef(createBestScoreStore());
   const [mode, setMode] = useState<GameMode>("ready");
   const [hud, setHud] = useState({ distance: 0, coins: 0, fuel: 100 });
   const [best, setBest] = useState(0);
@@ -59,8 +61,7 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    const stored = Number(localStorage.getItem("peak-runner-best") || 0);
-    setBest(stored);
+    setBest(bestScoreRef.current.read());
   }, []);
 
   useEffect(() => {
@@ -169,9 +170,7 @@ export default function Home() {
         if ((s.fuel <= 0 && Math.abs(s.vx) < 3) || s.y > ground + 300) s.mode = "over";
         if (s.mode === "over") {
           setMode("over");
-          const newBest = Math.max(s.distance, Number(localStorage.getItem("peak-runner-best") || 0));
-          localStorage.setItem("peak-runner-best", String(newBest));
-          setBest(newBest);
+          setBest(bestScoreRef.current.record(s.distance));
         }
         if (Math.floor(time / 100) % 2 === 0) {
           setHud({ distance: s.distance, coins: s.coins, fuel: Math.round(s.fuel) });
