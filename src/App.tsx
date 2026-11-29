@@ -4,9 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { freshState, terrain } from "./game-model";
 import { createBestScoreStore } from "./best-score";
+import { bindDrivingKeyboard, createDrivingControls } from "./driving-controls";
 import type { GameMode, GameState } from "./game-model";
-
-const controls = { gas: false, brake: false };
 
 function roundedRect(
   ctx: CanvasRenderingContext2D,
@@ -22,6 +21,7 @@ function roundedRect(
 
 export default function Home() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const controls = useRef(createDrivingControls()).current;
   const stateRef = useRef<GameState>(freshState());
   const frameRef = useRef<number | null>(null);
   const bestScoreRef = useRef(createBestScoreStore());
@@ -33,11 +33,10 @@ export default function Home() {
     const next = freshState();
     next.mode = start ? "playing" : "ready";
     stateRef.current = next;
-    controls.gas = false;
-    controls.brake = false;
+    controls.clear();
     setHud({ distance: 0, coins: 0, fuel: 100 });
     setMode(next.mode);
-  }, []);
+  }, [controls]);
 
   const start = useCallback(() => {
     if (stateRef.current.mode === "over") reset(true);
@@ -64,28 +63,11 @@ export default function Home() {
     setBest(bestScoreRef.current.read());
   }, []);
 
-  useEffect(() => {
-    const down = (event: KeyboardEvent) => {
-      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(event.code)) {
-        event.preventDefault();
-      }
-      if (event.code === "ArrowUp" || event.code === "KeyW" || event.code === "ArrowRight" || event.code === "KeyD") controls.gas = true;
-      if (event.code === "ArrowDown" || event.code === "KeyS" || event.code === "ArrowLeft" || event.code === "KeyA") controls.brake = true;
-      if (event.code === "Space") togglePause();
-      if (event.code === "KeyR") reset(true);
-      if (event.code === "Enter" && stateRef.current.mode !== "playing") start();
-    };
-    const up = (event: KeyboardEvent) => {
-      if (event.code === "ArrowUp" || event.code === "KeyW" || event.code === "ArrowRight" || event.code === "KeyD") controls.gas = false;
-      if (event.code === "ArrowDown" || event.code === "KeyS" || event.code === "ArrowLeft" || event.code === "KeyA") controls.brake = false;
-    };
-    window.addEventListener("keydown", down, { passive: false });
-    window.addEventListener("keyup", up);
-    return () => {
-      window.removeEventListener("keydown", down);
-      window.removeEventListener("keyup", up);
-    };
-  }, [reset, start, togglePause]);
+  useEffect(() => bindDrivingKeyboard(window, document, controls, {
+    pause: togglePause,
+    reset: () => reset(true),
+    start: () => { if (stateRef.current.mode !== "playing") start(); },
+  }), [controls, reset, start, togglePause]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -321,11 +303,11 @@ export default function Home() {
       window.removeEventListener("resize", resize);
       if (frameRef.current) cancelAnimationFrame(frameRef.current);
     };
-  }, []);
+  }, [controls]);
 
   const hold = (key: "gas" | "brake", value: boolean) => (event: ReactPointerEvent) => {
     event.preventDefault();
-    controls[key] = value;
+    controls.setPointer(key, value);
     if (value && stateRef.current.mode === "ready") start();
   };
 
