@@ -13,24 +13,24 @@ export function createBestScoreStore(
 ) {
   let best = 0;
 
-  const read = (): number => {
+  const sync = (save: boolean): number => {
     try {
-      best = Math.max(best, validScore(getStorage().getItem(STORAGE_KEY)));
+      const storage = getStorage();
+      // Only write after a successful read. The unseen record may be higher.
+      const saved = validScore(storage.getItem(STORAGE_KEY));
+      best = Math.max(best, saved);
+      if (save && best > saved) storage.setItem(STORAGE_KEY, String(best));
     } catch {
-      // Access to localStorage itself can throw in restricted contexts.
+      // Keep the session best and retry on the next run.
     }
     return best;
   };
 
-  const record = (distance: number): number => {
-    best = Math.max(read(), validScore(distance));
-    try {
-      getStorage().setItem(STORAGE_KEY, String(best));
-    } catch {
-      // Quota or policy failures must not interrupt the animation loop.
-    }
-    return best;
+  return {
+    read: () => sync(false),
+    record(distance: number) {
+      best = Math.max(best, validScore(distance));
+      return sync(true);
+    },
   };
-
-  return { read, record };
 }

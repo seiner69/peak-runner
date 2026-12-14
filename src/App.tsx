@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
-import { freshState, terrain } from "./game-model";
+import { freshState, sampleHud, terrain } from "./game-model";
 import { createBestScoreStore } from "./best-score";
 import { bindDrivingKeyboard, createDrivingControls } from "./driving-controls";
 import type { GameMode, GameState } from "./game-model";
@@ -95,6 +95,7 @@ export default function Home() {
       ctx.fill();
     };
 
+    let lastHudUpdate = -Infinity;
     const render = (time: number) => {
       const s = stateRef.current;
       const width = window.innerWidth;
@@ -154,8 +155,10 @@ export default function Home() {
           setMode("over");
           setBest(bestScoreRef.current.record(s.distance));
         }
-        if (Math.floor(time / 100) % 2 === 0) {
-          setHud({ distance: s.distance, coins: s.coins, fuel: Math.round(s.fuel) });
+        const snapshot = sampleHud(s, time, lastHudUpdate);
+        if (snapshot) {
+          lastHudUpdate = time;
+          setHud(snapshot);
         }
       }
 

@@ -48,12 +48,41 @@ test("denied storage access retains a record in memory across runs", () => {
   assert.equal(scores.read(), 42);
 });
 
-test("read failures do not prevent a record or a later successful save", () => {
-  const disk = storage();
+test("a failed read cannot overwrite an unseen higher record", () => {
+  const disk = storage("120");
+  const read = disk.getItem;
   disk.getItem = () => { throw new Error("read denied"); };
   const scores = createBestScoreStore(() => disk);
   assert.equal(scores.record(42), 42);
+  assert.equal(disk.data.get(key), "120");
+  disk.getItem = read;
+  assert.equal(scores.read(), 120);
+  assert.equal(scores.record(10), 120);
+  assert.equal(disk.data.get(key), "120");
+});
+
+test("a higher session record is saved on the next run after reads recover", () => {
+  const disk = storage("12");
+  const read = disk.getItem;
+  const scores = createBestScoreStore(() => disk);
+  assert.equal(scores.read(), 12);
+  disk.getItem = () => { throw new Error("read denied"); };
+  assert.equal(scores.record(42), 42);
+  assert.equal(disk.data.get(key), "12");
+  disk.getItem = read;
+  assert.equal(scores.record(7), 42);
   assert.equal(disk.data.get(key), "42");
+});
+
+test("reading or matching a saved record does not write it again", () => {
+  const disk = storage("75");
+  let writes = 0;
+  disk.setItem = () => { writes++; };
+  const scores = createBestScoreStore(() => disk);
+  assert.equal(scores.read(), 75);
+  assert.equal(scores.record(75), 75);
+  assert.equal(scores.record(42), 75);
+  assert.equal(writes, 0);
 });
 
 test("quota failure preserves the higher session score and can recover", () => {

@@ -22,6 +22,12 @@ export type GameState = {
   cameraX: number;
 };
 
+/** The last frame must reach the results card even between regular HUD updates. */
+export function sampleHud(state: GameState, timeMs: number, lastUpdateMs: number) {
+  if (state.mode !== "over" && timeMs - lastUpdateMs < 100) return null;
+  return { distance: state.distance, coins: state.coins, fuel: Math.round(state.fuel) };
+}
+
 export function terrain(x: number): number {
   const rolling = Math.sin(x * 0.006) * 56 + Math.sin(x * 0.013 + 1.4) * 24;
   const longHill = Math.sin(x * 0.0021 - 0.8) * 76;
